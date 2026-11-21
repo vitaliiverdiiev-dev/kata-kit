@@ -16,7 +16,7 @@ Recommended `src/` layers: `app/`, `pages/`, `domain/`, `shared/`, optional `tes
 - `domain/<domain>/`: product functional slice, with or without a UI component. May import shared.
 - `shared/`: product/domain-agnostic utilities and UI. Must not import app/pages/domain.
 - No cross-slice deep imports: consumers enter an independent page/domain slice only through its public `index.ts`. Within a slice, import its internal files directly. Same-layer cross-slice dependencies, if genuinely necessary, must use the other slice's public entrypoint and remain acyclic.
-- Only **public independent units** get `index.ts` (typically `pages/<page>`, `domain/<domain>`, `shared/ui`). Do not add `index.ts` to `api/model/helpers/store/hooks/ui/tests` within a slice. Export only consumers' needs, with explicit named/type re-exports; no `export *`.
+- Only **public independent units** get `index.ts` (typically `pages/<page>`, `domain/<domain>`, `shared/ui`, a shared functional module such as `shared/theme`). Do not add `index.ts` to `api/model/helpers/store/hooks/ui/tests` within a slice, or to a unit whose exports an aggregate entrypoint already owns (`shared/ui/composites/<name>/` is exported through `shared/ui/index.ts`). Export only consumers' needs, with explicit named/type re-exports; no `export *`.
 - `@/` alias for external app/slice imports; relative paths for same-slice internals. Max two parent traversals (`../../`). Do not evade boundaries by changing import syntax.
 
 ## Optional slice segments — add only when needed
@@ -31,8 +31,10 @@ Recommended `src/` layers: `app/`, `pages/`, `domain/`, `shared/`, optional `tes
 ├── helpers/                     # helpers.ts, validation.ts, mappers.ts, reducer.ts, tests/
 ├── store/                       # Zustand store and store-specific operations/tests
 ├── hooks/                       # React coordination hooks and tests/
-└── ui/                          # internal subcomponents and tests/
+└── ui/                          # internal subcomponents, <component>-variants.ts, tests/
 ```
+
+**Slice root:** a slice with a main component keeps only the main component file, its adjacent test and story (where used) and its `index.ts` (only with its own public API) at the root. All other files go into a segment. A functional module without a main component (e.g. `shared/theme` exposing a provider and a hook) keeps only `index.ts` at its root and places implementation in segments (provider in `ui/`, hook in `hooks/`). Do not invent a main component to fit the shape, and do not scaffold unused segments.
 
 **WHAT / HOW convention**:
 
@@ -40,30 +42,49 @@ Recommended `src/` layers: `app/`, `pages/`, `domain/`, `shared/`, optional `tes
 - `helpers/` = **HOW**: operations and pure computations: validation of answers, mappers (including API shape conversion), formatters, normalizers, reducers, general selectors, pure events, factories. Small coherent helpers may share one file; avoid one-file-per-function habits and redundant `.safeParse()` wrappers. Mapper location is `helpers/`, not sometimes `api/`.
 - `api/` = server communication: `requests.ts` for actual transport, `queries.ts` for TanStack Query, `mutations.ts` for writes. Do not force TanStack Query on a simple fetch. Don't mirror server cache into Zustand unnecessarily.
 - `store/` = client state (Zustand only when shared state genuinely needed); simple state/actions in the store file, optional store-specific selectors/reducer/actions. Reducers and separate selectors are not required by Zustand. Distinguish store-specific state helpers from general `helpers/` transformations; avoid cycles.
-- `hooks/` = React state/effects and orchestration (including submit handlers using hooks/queries/mutations). Trivial handlers can stay inside a component; pure event transformations go in helpers. No pass-through hooks created solely to mirror queries.
-- `ui/` = subcomponents owned by a slice. UI-specific class mappings belong here, never in `model/`. No slice-local CSS files/CSS modules; reusable CSS rules/tokens belong in `app/styles`, Tailwind in JSX, deliberate inline styles when appropriate.
+- `hooks/` = React state/effects and orchestration (including submit handlers using hooks/queries/mutations), and context objects next to the hook that reads them. Trivial handlers can stay inside a component; pure event transformations go in helpers. No pass-through hooks created solely to mirror queries.
+- `ui/` = subcomponents owned by a slice and their CVA variants. Extract a subcomponent only when it has an independent meaning (a logo mark, a navigation item, form feedback); keep simple conditional JSX inline and do not split JSX only to reduce line count or to add pass-through props. UI-specific class mappings belong here, never in `model/`. No slice-local CSS files/CSS modules; reusable CSS rules/tokens belong in `app/styles`, Tailwind in JSX, deliberate inline styles when appropriate.
 
 ## Strict main component contract
 
-For the **main page/domain component file** and app root component when applicable, the **only module-level declarations** are: imports; an optional `type Props`; exactly one **named `export const Component = (...) => ...`**. No additional top-level functions, hooks, types, constants, callbacks, components, side-effect initialization or default export. Calling hooks/functions and keeping small local callbacks **inside** the main component is allowed. Extract substantial logic into its owning segment. Check lint coverage with negative fixtures rather than trusting prose. Generated shadcn primitive component files are an explicit exception to this strict top-level shape.
+Applies to the **main file of every independently owned component**: page and domain main components, the app root component, `shared/ui/composites/<name>/<name>.tsx`, other custom reusable component slices, and each component file in a `ui/` segment. The **only module-level declarations** are: imports; an optional `type Props`; exactly one **named `export const Component = (...) => ...`**.
+
+No other module-level declaration or statement: no additional components, helper functions, hooks, constants, CVA variants, configuration or context objects, types, exports (including default and re-exports), or side-effect initialization. Move each to its owner: subcomponents and variants → `ui/`; constants, config and types → `model/`; pure operations → `helpers/`; hooks and context objects → `hooks/`; side-effect initialization → `app/` bootstrap.
+
+The rule limits module-level declarations, not component logic. Hooks, derived values, event handlers, callbacks and conditional rendering **inside** the component body are normal. Extract only substantial or reusable logic; do not move every small callback to its own file.
+
+Exceptions: generated shadcn primitive files; files that are not component files (helpers, hooks, config, variants); test and story files.
 
 ## Shared UI and styling
 
-- `shared/ui/primitives/<name>/<name>.tsx` for real shadcn/Base UI primitives; `<name>.stories.tsx` and `<name>.test.tsx` adjacent where used. `shared/ui/composites/` for genuinely reusable domain-agnostic assemblies. `shared/ui/index.ts` is the public UI entrypoint.
+- `shared/ui/primitives/<name>/<name>.tsx` for real shadcn primitives on the project's configured primitive library (Base UI or Radix UI); `<name>.stories.tsx` and `<name>.test.tsx` adjacent where used. `shared/ui/composites/<name>/` for genuinely reusable domain-agnostic assemblies. `shared/ui/index.ts` is the public UI entrypoint.
+- Before building a common UI element, check the installed shadcn registry and primitive library documentation for an existing component or pattern. Add it with the shadcn CLI and customize only where product requirements differ. Do not rebuild shadcn functionality, and do not rewrite generated primitives to match local style.
+- **Variant styling:** when a custom component's Tailwind classes depend on appearance props or states (`size`, `variant`, `color`, `intent`, `active`, `invalid`, `selected`), define them with `class-variance-authority` in `ui/<component>-variants.ts`, following shadcn conventions; use `VariantProps` where it improves typing. Reuse variants a shadcn primitive already provides, and keep native or library `data-*` state styling where it already works. No CVA for static class strings, configuration data or business logic.
+- **Repeated styling:** semantic tokens own shared design decisions, CVA owns appearance variants, a reusable component owns repeated composition. Centralize repetition only when it is a genuine shared design decision. Do not copy long identical class lists across layouts; do not build global class-string objects, extract single utilities into constants, add `@apply` without need, or force unrelated screens into one layout.
 - `shared/helpers/cn.ts` owns `cn`; other shared helpers only when truly domain-neutral. Never promote one-off domain functions prematurely.
 - Keep shadcn `components.json` aliases consistent (`ui` to shared primitives; `utils` to `cn`), and after the CLI generates a component **move it into its own named folder**, fixing imports/stories. The CLI alone does not create the per-component folder.
 - Preserve accessibility, semantic tokens, mobile touch targets, Storybook and current theme. No ad-hoc local stylesheet proliferation.
 
 ## Test placement (deterministic)
 
-- Main page/domain component test always adjacent at slice root, regardless of directory name.
+- The test of a slice's main component is always adjacent at the slice root, regardless of directory name.
 - Otherwise compare the immediate parent folder name with the filename segment before its first dot. If they match, the test is adjacent (`button/button.tsx` -> `button/button.test.tsx`).
 - If not, the test goes into **`tests/` in that file's immediate parent folder** (`api/tests/requests.test.ts`, `hooks/tests/use-status.test.ts`, `ui/tests/status-row.test.tsx`, `model/tests/schema.test.ts`). Never `__tests__/`, never internal `tests/index.ts`.
 - Apply this to new tests; do not relocate existing tests solely to satisfy it.
 - `src/test/` is reserved for shared setup/utilities, not a second mirror of the app. Don't create empty test folders. Keep small tests targeted, including error/recovery scenarios.
+- A test file may declare a small test-only component (e.g. a `ThemeProbe` that reads a context) or local helper. Do not create production components only for tests; move a helper to `src/test/` only when reuse or setup complexity justifies it.
+
+## Frontend implementation choices
+
+Apply `code-quality`'s library-first and no-accidental-complexity rules: start with the simplest official solution that fully meets the requirement, and add complexity only when justified.
+
+- Before adding a provider, context, state variable, effect, custom hook, lazy-loading wrapper, preload handler, adapter, event listener, error-recovery layer, configuration factory or build plugin, identify the real requirement or demonstrated problem it solves. Weigh it against added files, state transitions, dependencies, debugging effort and runtime cost. This is a judgment, not a checklist to document.
+- No speculative improvements or features outside the requested scope. Measure performance work where practical.
+- Follow current stable React practices (e.g. derive values during render instead of syncing state in effects); do not adopt an API only because it is new.
+- Never shorten code at the cost of security, accessibility, correctness or required error handling.
 
 ## Enforcement and review
 
-Respect existing ESLint architecture rules, TypeScript strictness, import/order conventions and component checks; request or implement missing automatic boundaries when tasked. Never mistake a skill for a lint engine. Avoid `any`, unsafe casts, non-null assertions, and `React.FC`; prefer named exports and precise public types.
+Respect existing ESLint architecture rules, TypeScript strictness, import/order conventions and component checks; request or implement missing automatic boundaries when tasked. Never mistake a skill for a lint engine: KataKit ships no lint config or fixtures, so each project enforces these rules with its own tooling. Prove coverage with fixtures: reject an extra module-level constant, an extra helper and a second exported component in a main component file (in every main-file location, including `shared/ui/composites`), an internal component at the slice root, and an unnecessary nested `index.ts`; accept a generated shadcn primitive and a test-only component inside a test file. Avoid `any`, unsafe casts, non-null assertions, and `React.FC`; prefer named exports and precise public types.
 
 Before completion: check wrong-layer imports, slice boundaries, circular imports, correct semantic ownership, component file contract, test location, lint/typecheck/tests/build and no unnecessary folder scaffolding. Explain any documented exception. Do not commit/push without explicit authorization.

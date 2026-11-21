@@ -9,7 +9,7 @@ Use for substantial TypeScript implementation/refactoring/review. Read the repos
 ## Make the smallest *complete* change
 
 1. Establish the requested behavior and inspect the affected flow: implementation, callers, public contracts, tests, configuration, and migrations as applicable.
-2. Reuse existing code and platform/library capabilities before adding abstractions, dependencies or duplicate implementations.
+2. Reuse existing code and platform/library capabilities before adding abstractions, dependencies or duplicate implementations. For a common UI or infrastructure mechanism, check the installed library version and its official documentation for an existing component, hook, primitive or supported pattern; prefer it when it meets the requirement and customize only where the product requires. Do not add a dependency when an installed one already solves the problem.
 3. Prefer clear, explicit code over speculative extensibility, clever types, and accidental complexity. Delete dead code introduced by the change.
 4. Keep the diff focused. Do **not** optimize for fewer lines at the cost of correctness, accessibility, security, validation, maintainability, or useful tests. A proven security/auth library is preferable to a smaller home-grown replacement.
 5. When a requirement affects adjacent behavior, update the necessary callers/contracts/tests rather than leaving a superficially minimal but incomplete implementation.

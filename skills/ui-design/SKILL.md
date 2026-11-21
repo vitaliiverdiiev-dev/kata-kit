@@ -36,6 +36,7 @@ Identify the screen's primary user goal, environment, expected frequency, import
 
 - Target WCAG 2.2 AA where applicable: semantic elements, accessible names, landmarks, screen reader feedback, logical focus order, visible focus, keyboard-only operation, contrast, status announcements, error identification and understandable recovery.
 - Avoid mouse-hover-only functionality; don't trap focus accidentally or hide focus outlines. Prefer accessible primitives over hand-rolled dialog/menu behavior.
+- Keyboard shortcuts: ignore events from editable targets (`input`, `textarea`, `select`, `contenteditable`, editable ARIA roles such as `textbox` or `combobox`) and during IME composition; do not capture modifier combinations the shortcut does not define; remove global listeners on cleanup; make shortcuts discoverable and keep each action reachable without them. A single-character shortcut must meet WCAG 2.1.4 (can be turned off or remapped, or is active only on focus). Which keys to use is a product decision. Add a shortcut framework only for a real need.
 - Design all relevant states, not only the happy screenshot: loading/skeleton, empty, offline/error, retry, success, validation, disabled/pending, slow network and small screen overflow.
 - Keep performance and responsiveness as part of the UX: avoid gratuitous assets, heavy animations, waterfalls and unnecessary client state.
 
