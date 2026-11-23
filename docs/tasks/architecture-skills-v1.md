@@ -1,4 +1,4 @@
-# KataKit — integrate Architecture v1 skills before Shiori M02
+# KataKit - integrate Architecture v1 skills before Shiori M02
 
 **Task:** Add the provided reusable skill files to the *existing KataKit plugin* and verify Claude Code can discover/use them across projects. This is **not** an instruction to build new agents, a new workflow router, or M02 Authentication itself.
 

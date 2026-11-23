@@ -3,7 +3,7 @@ name: frontend-architecture
 description: Apply the reusable KataKit Architecture standard when designing, implementing, reviewing, or refactoring React and TypeScript frontend application code; includes layer ownership, slices, state, API, component boundaries, imports, UI primitives, and test placement.
 ---
 
-# Frontend Architecture — React + TypeScript
+# Frontend Architecture - React + TypeScript
 
 Use for substantive React/TypeScript changes. Read the target repository's `CLAUDE.md`, architecture docs and ESLint config before editing. Project-specific exceptions are valid only when documented; **do not silently replace a project's existing architecture**. This skill is a generic default, not a Shiori-only rule or a substitute for automated lint.
 
@@ -19,7 +19,7 @@ Recommended `src/` layers: `app/`, `pages/`, `domain/`, `shared/`, optional `tes
 - Only **public independent units** get `index.ts` (typically `pages/<page>`, `domain/<domain>`, `shared/ui`, a shared functional module such as `shared/theme`). Do not add `index.ts` to `api/model/helpers/store/hooks/ui/tests` within a slice, or to a unit whose exports an aggregate entrypoint already owns (`shared/ui/composites/<name>/` is exported through `shared/ui/index.ts`). Export only consumers' needs, with explicit named/type re-exports; no `export *`.
 - `@/` alias for external app/slice imports; relative paths for same-slice internals. Max two parent traversals (`../../`). Do not evade boundaries by changing import syntax.
 
-## Optional slice segments — add only when needed
+## Optional slice segments - add only when needed
 
 ```text
 <slice>/

@@ -1,4 +1,4 @@
-# K03 — Strict Comment Policy & Quality-Gate Alignment
+# K03 - Strict Comment Policy & Quality-Gate Alignment
 
 **Repository:** `vitaliiverdiiev-dev/kata-kit`  
 **Scope:** targeted improvements to existing skills; **not** a new skill, agent, workflow, hook, or architecture.  
@@ -12,9 +12,9 @@ A project may document its concrete architecture, configuration, commands, and g
 
 ## Files to inspect and change
 
-1. **`skills/code-quality/SKILL.md` — mandatory primary change.** Replace/strengthen its existing **"Code should explain itself"** section rather than appending a contradictory second policy. Preserve minimal-complete-diff, strict TypeScript, sorting, and skill ownership sections. Update `description` frontmatter only if useful to improve relevant activation; keep the skill name.
-2. **`skills/quality-gate/SKILL.md` — mandatory small change.** Make final verification check comment-policy compliance explicitly; refer to `code-quality` as the canonical policy rather than repeating the five category definitions. Keep the gate *read-only* and scoped to a completion checkpoint, not an automatic code rewriter.
-3. **`README.md` — optional minimal change if current usage guidance needs clarification.** State that `code-quality` owns the policy and `quality-gate` verifies compliance; an installed skill is **not guaranteed to load automatically**, so consequential tasks should invoke the relevant skills explicitly and confirm they were loaded. Do not paste the policy into README.
+1. **`skills/code-quality/SKILL.md` - mandatory primary change.** Replace/strengthen its existing **"Code should explain itself"** section rather than appending a contradictory second policy. Preserve minimal-complete-diff, strict TypeScript, sorting, and skill ownership sections. Update `description` frontmatter only if useful to improve relevant activation; keep the skill name.
+2. **`skills/quality-gate/SKILL.md` - mandatory small change.** Make final verification check comment-policy compliance explicitly; refer to `code-quality` as the canonical policy rather than repeating the five category definitions. Keep the gate *read-only* and scoped to a completion checkpoint, not an automatic code rewriter.
+3. **`README.md` - optional minimal change if current usage guidance needs clarification.** State that `code-quality` owns the policy and `quality-gate` verifies compliance; an installed skill is **not guaranteed to load automatically**, so consequential tasks should invoke the relevant skills explicitly and confirm they were loaded. Do not paste the policy into README.
 4. **Plugin metadata/version:** inspect existing versioning conventions; apply a **patch** version bump only if that is the established convention for changing skill behavior. Do not change marketplace/plugin identity or add installation machinery.
 
 Do **not** create another `comments` skill, reference document, duplicated standard, plugin hook, CI workflow, or agent. Leave `testing`, UI and architecture skills unchanged unless an actual contradiction is identified; report any such contradiction before extending scope.
@@ -47,7 +47,7 @@ Preferred concise examples (illustrative, **not** mandatory comments to add):
 
 Require a **substantive explanation** after the marker. Adding `INVARIANT:` or `COMPAT:` to ordinary narration does **not** make it valid. No additional categories such as `NOTE`, `INFO`, `IMPORTANT`, `HACK`, `WHY`, `M02.1`, or free-form JSDoc prose. One short line is preferred; extend only if essential.
 
-### Mandatory decision process — before *each* comment
+### Mandatory decision process - before *each* comment
 
 1. Can naming, types, code structure, a named function/constant, or a test make the reason clear? **If yes, write no comment.**
 2. Would removing the comment realistically cause a maintainer to miss an important fact not evident from the code or the repository's normal documentation? **If no, remove it.**

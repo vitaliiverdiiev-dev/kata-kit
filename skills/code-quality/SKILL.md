@@ -79,9 +79,9 @@ KataKit owns the semantic judgment. A project's own ESLint/tooling should reject
 
 Follow the repository's *tested* rules, not an invented assumption about what a plugin enforces:
 
-- Imports: React packages → third-party → internal absolute (`@/`) → local relative, A–Z within groups, **no blank lines between groups**; preserve meaningful side-effect order. Internal external-slice imports use public `index.ts`. Avoid more than two `../` traversals where the project standard applies.
-- Explicit named re-exports sorted A–Z (value before type if configured); no `export *` at public slice boundaries. Sort eligible named specifiers.
-- Sort safe top-level type/interface/function declarations, safe helper functions, object and type/interface keys A–Z with exact `id` first, and JSX props A–Z. **Do not** reorder arbitrary initialized `const`, React hooks, code with side effects, computed keys, spread precedence, or order-sensitive objects just to satisfy alphabetical order.
+- Imports: React packages → third-party → internal absolute (`@/`) → local relative, A-Z within groups, **no blank lines between groups**; preserve meaningful side-effect order. Internal external-slice imports use public `index.ts`. Avoid more than two `../` traversals where the project standard applies.
+- Explicit named re-exports sorted A-Z (value before type if configured); no `export *` at public slice boundaries. Sort eligible named specifiers.
+- Sort safe top-level type/interface/function declarations, safe helper functions, object and type/interface keys A-Z with exact `id` first, and JSX props A-Z. **Do not** reorder arbitrary initialized `const`, React hooks, code with side effects, computed keys, spread precedence, or order-sensitive objects just to satisfy alphabetical order.
 - Name meaningful thresholds, timeouts, repeated semantically identical values; avoid magic numbers in domain logic. Do not create constants for obvious `-1`, `0`, or `1` without a reason. The rule cannot invent good names.
 - Prefer the existing tested `eslint-plugin-perfectionist`, `eslint-plugin-boundaries` and scoped lint rules when available. Verify both allowed/forbidden imports, aliases and relatives, strict main component shape, and sorter `--fix` behavior with fixtures. Lint alone cannot verify semantic responsibility.
 - Prettier formats; ESLint sorts and enforces architecture. An `@/` alias must not bypass a restriction enforced for the equivalent relative path.

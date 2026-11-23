@@ -1,4 +1,4 @@
-# K04 — Frontend Architecture Standards Refinement
+# K04 - Frontend Architecture Standards Refinement
 
 **Repository:** `vitaliiverdiiev-dev/kata-kit`
 **Scope:** targeted refinement of existing frontend standards; **not** a new architecture, skill, lint framework or Shiori change.
@@ -6,7 +6,7 @@
 
 ## Context
 
-We are refining KataKit's existing frontend engineering standards after reviewing real-world implementation issues in Shiori. KataKit supports approximately 10–15 React/TypeScript applications sharing a consistent technology stack.
+We are refining KataKit's existing frontend engineering standards after reviewing real-world implementation issues in Shiori. KataKit supports approximately 10-15 React/TypeScript applications sharing a consistent technology stack.
 
 **The established architecture is approved. Do not redesign it.**
 

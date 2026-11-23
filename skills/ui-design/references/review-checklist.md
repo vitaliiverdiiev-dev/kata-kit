@@ -15,7 +15,7 @@ Evaluate the current product and the real target devices. This is a review guide
 - Is the phone layout deliberately designed, not a compressed desktop layout?
 - Are hit areas comfortable, focus targets and input fields reachable, keyboard interactions usable?
 - Are bottom fixed controls compatible with safe areas and software keyboard?
-- Is scrolling natural (avoid nested scroll traps), with no horizontal overflow at 320–390px?
+- Is scrolling natural (avoid nested scroll traps), with no horizontal overflow at 320-390px?
 - Do touch menus, sheets and dialogs handle dismiss, focus return and back navigation?
 - Is content still usable at text zoom and on tablet/desktop?
 

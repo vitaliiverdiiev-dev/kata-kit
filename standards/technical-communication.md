@@ -1,4 +1,4 @@
-# KataKit Technical Communication Standard — v0.1
+# KataKit Technical Communication Standard - v0.1
 
 This standard adapts general principles of controlled technical English. It does **not** claim compliance with ASD-STE100 or use its controlled dictionary.
 
@@ -18,6 +18,7 @@ Apply to human-readable instructions, plans, explanations, code reviews, handoff
 8. Keep sentences and paragraphs focused. Remove repeated explanations, but preserve essential technical details.
 9. Separate observed facts, reported results, assumptions, risks, and recommendations. State uncertainty explicitly.
 10. Match response length and format to the task. Do not force a long template onto a simple question.
+11. Use only the regular hyphen-minus (`-`, U+002D) as a dash. Never use the em dash (U+2014) or the en dash (U+2013), in any language, anywhere: prose, headings, lists, tables, code comments, docs, commit messages, PR text, and files you write. For ranges, write `10-15`. This rule overrides the preservation rule in Scope.
 
 ## Output conventions
 
@@ -39,4 +40,4 @@ Apply to human-readable instructions, plans, explanations, code reviews, handoff
 
 ## Final check
 
-Before sending technical prose, check terminology, sequence, evidence status, and unsupported claims. Prioritize correctness and the user's explicit requirements over stylistic uniformity. Do not claim formal ASD-STE100 certification or compliance.
+Before sending technical prose, check terminology, sequence, evidence status, unsupported claims, and that no em dash or en dash appears. Prioritize correctness and the user's explicit requirements over stylistic uniformity. Do not claim formal ASD-STE100 certification or compliance.

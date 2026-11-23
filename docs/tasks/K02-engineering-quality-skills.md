@@ -1,4 +1,4 @@
-# K02 — KataKit Engineering Quality Skills
+# K02 - KataKit Engineering Quality Skills
 
 **Status:** Ready for implementation. **Scope:** KataKit repository only. **Goal:** establish a small, tested, reusable engineering process **before** planning Shiori M02 Authentication.
 
@@ -32,7 +32,7 @@ Skills belong in **repository-root `skills/`**, not in `plugins/kata-kit/skills/
 
 The supplied versions are implementation inputs. Preserve their intent and completeness. Make only justified edits for actual Claude Code format, incompatible guidance, or a test-proven problem; explain such edits in the final report.
 
-## Single-source-of-truth boundaries — mandatory
+## Single-source-of-truth boundaries - mandatory
 
 - **`frontend-architecture`** owns layers `app/pages/domain/shared`, slice public APIs/`index.ts`, `api/model/helpers/store/hooks/ui`, React component-file contract, frontend test *placement*, styling file ownership, shadcn layout. Do not duplicate the tree or detailed placement rules in new skills.
 - **`backend-architecture`** owns NestJS modular monolith, infrastructure/feature ownership, persistence module boundaries and server-side auth security architecture. Its existing auth section remains canonical for backend boundaries.

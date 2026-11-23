@@ -11,7 +11,7 @@ Use for schema changes, inter-module data access, multi-step writes, concurrency
 - Prefer one reviewed, ordered migration history for one application database, even when schema definitions are module-local. Treat a new starter project as a fresh migration baseline only when appropriate; never rewrite already-applied history in a running installation.
 - Existing migrations, schema globs, ORM relation declarations, auth-library adapter schemas and runtime query requirements must be checked before any move. ORM-level relations (**Drizzle:** `relations()`) are not a substitute for actual DB FK constraints.
 
-## Cross-module reads — decision order
+## Cross-module reads - decision order
 
 1. **Public provider API:** use owner-provided read operations for ordinary business queries. Between capabilities of one module, the same rule applies through the owning capability's `application/`. Pass stable identifiers/results, not the other module's repository or DB handle.
 2. **Batched composition:** for pages combining data from modules, obtain a primary page and batch-load supplementary information; avoid per-row N+1 calls. Do not merge paginated subsets if global filtering/sorting must happen first.
@@ -19,7 +19,7 @@ Use for schema changes, inter-module data access, multi-step writes, concurrency
 
 Read-model exception does not permit cross-module writes, reliance on private repository methods for domain decisions, or bypassing authorization. Do not introduce a CQRS library or global `queries` subsystem for a single query.
 
-## Transactions — smallest correct mechanism
+## Transactions - smallest correct mechanism
 
 ### One module
 

@@ -2,7 +2,7 @@
 name: backend-architecture
 description: Apply KataKit's NestJS/TypeScript modular-monolith architecture when designing, implementing, reviewing, or refactoring backend modules, persistence, auth, module contracts, tests, and portable features.
 ---
-# Backend Architecture — NestJS Modular Monolith
+# Backend Architecture - NestJS Modular Monolith
 
 Use for NestJS/TypeScript backend work. First inspect the target repository's `CLAUDE.md`, actual framework/runtime, existing module conventions, DB configuration, migrations, tests, and documented exceptions. This is a **default for compatible projects**, not a command to restructure established code. Do not apply NestJS conventions to Hono/FastAPI services. Rules here are ORM- and vendor-neutral; project paths, aliases, ORM conventions and library behavior belong in project documentation and tooling.
 
@@ -31,9 +31,9 @@ src/
 
 ## Module organization: Module → Capability → Responsibility
 
-- **Module** — functional ownership and public API boundary; one Nest module (`<module>.module.ts`) is its composition root.
-- **Capability** — a cohesive functional area inside a module (e.g. invitations, sessions) with its own operations. A capability is a directory, **not** a Nest module; its providers are registered in the module's Nest module.
-- **Responsibility** — the technical role of code: `http/`, `application/`, `model/`, `persistence/`, `integrations/`, `cli/`, `tests/`. These names are reserved; any other directory directly under a module is a capability.
+- **Module** - functional ownership and public API boundary; one Nest module (`<module>.module.ts`) is its composition root.
+- **Capability** - a cohesive functional area inside a module (e.g. invitations, sessions) with its own operations. A capability is a directory, **not** a Nest module; its providers are registered in the module's Nest module.
+- **Responsibility** - the technical role of code: `http/`, `application/`, `model/`, `persistence/`, `integrations/`, `cli/`, `tests/`. These names are reserved; any other directory directly under a module is a capability.
 
 ```text
 modules/<module>/                      modules/<module>/        # single capability
@@ -89,7 +89,7 @@ Read [Data ownership and transactions](references/data-and-transactions.md) when
 ## Tests, security, and completion
 
 - Unit-test placement for **new** tests: if the source filename's segment before its first dot equals the parent directory name, the test is adjacent (`auth/auth.module.ts` -> `auth/auth.module.spec.ts`); otherwise it goes in that directory's `tests/` (`application/create-invitation.ts` -> `application/tests/create-invitation.spec.ts`). Use the project's existing suffix and runner.
-- Integration tests belong to the boundary of the behavior they verify: `tests/integrations/` in the smallest directory containing that boundary — a `persistence/` directory, a capability, or the whole module. Application-spanning e2e and shared harnesses may live at project-level `test/` or `tests/`. Do **not** relocate existing tests solely to satisfy this convention or add redundant tests per level; any deliberate move must update runner globs, scripts and CI and confirm discovery.
+- Integration tests belong to the boundary of the behavior they verify: `tests/integrations/` in the smallest directory containing that boundary - a `persistence/` directory, a capability, or the whole module. Application-spanning e2e and shared harnesses may live at project-level `test/` or `tests/`. Do **not** relocate existing tests solely to satisfy this convention or add redundant tests per level; any deliberate move must update runner globs, scripts and CI and confirm discovery.
 - `testing` owns test selection/TDD; `code-quality` owns general TypeScript and comment rules; `quality-gate` owns final verification. Do not duplicate their procedures here.
 - For auth, respect the selected proven library; do not invent password/session crypto. Check the installed library/Nest/ORM versions against official docs before committing to an integration. Enforce permissions on the server, validate at trust boundaries, review cookie/CSRF/CORS/rate-limit policies, document the self-hosted bootstrap/registration policy, and never expose credentials, secrets or internal error stacks.
 - Verify with actual project commands and report pass/fail/blocked. Authorized test suites may modify an explicitly configured, isolated nonproduction test database. Never modify production, staging, unknown or user-data databases, and never run destructive migrations, schema push or database resets outside that isolated test environment, without explicit authorization. Do not change CI, Git history, or ship without explicit authorization.

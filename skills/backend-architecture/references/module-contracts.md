@@ -71,11 +71,11 @@ Each responsibility has a fixed internal structure. Create a category directory 
 | --- | --- |
 | `model/` | Categories only: `types/`, `schemas/`, `constants/`, `helpers/`, `mappers/` (see Model) |
 | `http/` | Categories only: `controllers/`, `dto/`, `guards/`, `pipes/`; other Nest roles as `decorators/`, `filters/`, `interceptors/` |
-| `persistence/` | Production code uses only `schemas/`, `queries/`, `mappers/` and `repositories/` — the same at module and capability level. Tests may use `persistence/tests/` according to the testing convention |
+| `persistence/` | Production code uses only `schemas/`, `queries/`, `mappers/` and `repositories/` - the same at module and capability level. Tests may use `persistence/tests/` according to the testing convention |
 | `integrations/` | One `<vendor>/` per external system; inside it, flat files for a small integration or the categories `config/`, `plugins/`, `hooks/`, `adapters/`, `types/` |
 | `application/`, `cli/` | Flat files |
 
-`tests/` may appear in any directory, following the test placement rules. No other nesting — not `application/types/`, `persistence/queries/invitations/` or `http/controllers/admin/` — unless the project documents the exception.
+`tests/` may appear in any directory, following the test placement rules. No other nesting - not `application/types/`, `persistence/queries/invitations/` or `http/controllers/admin/` - unless the project documents the exception.
 
 - `http/`: `controllers/<capability>.controller.ts`, `dto/<action>-<concept>.dto.ts`, `guards/<name>.guard.ts`, `pipes/<name>.pipe.ts`; other Nest roles (`decorators/`, `filters/`, `interceptors/`) follow the same pattern.
 - `application/`: one file per use case named `<verb>-<concept>.ts` (`accept-invitation.ts`); `<name>.workflow.ts` for multi-step orchestration; `<capability>.service.ts` only when a single Nest provider grouping a few small operations reads better than separate files. Supporting types, schemas, constants and pure helpers go to `model/`.
@@ -106,17 +106,17 @@ Default allowed imports (anything not listed is disallowed unless documented):
 | `tests/` | the code they verify and shared test harnesses |
 
 - **Across capabilities:** only through the other capability's `application/`; never its `http/`, `persistence/` or `integrations/`. Keep capability dependencies acyclic; if two capabilities need each other, the shared part belongs in `model/`, a shared module-level directory, or an orchestrating use case in one of them.
-- **Table ownership:** every table belongs to exactly one owner — a capability's `persistence/`, or module-level `persistence/` only for data owned by the module as a whole. Another capability's (or module's) table definition may import it **solely** to declare an FK or ORM relation. That narrow schema reference does not permit queries, writes or row-type reuse through it; data still flows through the owner's `application/` or public API. Do not move a table to module level just because others reference it.
+- **Table ownership:** every table belongs to exactly one owner - a capability's `persistence/`, or module-level `persistence/` only for data owned by the module as a whole. Another capability's (or module's) table definition may import it **solely** to declare an FK or ORM relation. That narrow schema reference does not permit queries, writes or row-type reuse through it; data still flows through the owner's `application/` or public API. Do not move a table to module level just because others reference it.
 - **Module-level shared directories** must not import capability internals, except entry points: module-level `cli/` and inbound callbacks in module-level `integrations/<vendor>/` may call capability `application/`. Module-level `persistence/` never imports capabilities.
 - **HTTP and integrations:** business operations from `http/` go through `application/`. A type-only import (`import type`) of a vendor or integration contract, or a required transport decorator/guard, is allowed; it is not permission to call integration internals at runtime. Do not create an application file solely to re-export a type HTTP needs.
-- **Vendor callbacks and cycles:** an inbound callback may import the `application/` it drives; application may import outbound adapters. Neither may close a loop: application never imports the callback, nor a vendor setup file that imports the callback. When the vendor setup needs the callback and application needs the configured vendor, connect them at a composition root instead of by import — `<module>.module.ts` (DI registration, a provider factory when DI is the natural fit) or the project's established setup function that receives callbacks as arguments. Plain imports remain the default whenever they are acyclic; no factory is required per integration. Composition roots are explicit: `app/app.module.ts` for the app, `<module>.module.ts` for each module.
+- **Vendor callbacks and cycles:** an inbound callback may import the `application/` it drives; application may import outbound adapters. Neither may close a loop: application never imports the callback, nor a vendor setup file that imports the callback. When the vendor setup needs the callback and application needs the configured vendor, connect them at a composition root instead of by import - `<module>.module.ts` (DI registration, a provider factory when DI is the natural fit) or the project's established setup function that receives callbacks as arguments. Plain imports remain the default whenever they are acyclic; no factory is required per integration. Composition roots are explicit: `app/app.module.ts` for the app, `<module>.module.ts` for each module.
 - **Across modules:** consumer → owner's **public entrypoint** and exported providers only. Export the provider from the owner Nest module and import that module; don't re-register another module's provider locally. A narrowly exported model type is fine when it is part of the designed public contract.
 - `app` → modules + infrastructure for composition only; `infrastructure` → framework/external technical facilities, **never** feature implementations (not even to aggregate schemas).
 - Avoid cycles. Prefer moving orchestration into the owning module/capability or a separate real use-case module over habitual `forwardRef()`. Respect ESM specifiers and decorator metadata as configured.
 
 ## Worked examples (conceptual)
 
-**Auth — multiple capabilities and external integrations.**
+**Auth - multiple capabilities and external integrations.**
 
 ```text
 modules/auth/
@@ -147,7 +147,7 @@ modules/auth/
 
 Vendor types stay in `integrations/`; `model/types/session.types.ts` holds the product's session contract that other modules see through `index.ts`. Library-owned tables are not duplicated in `persistence/`. `cli/create-owner.command.ts` calls `bootstrap/application/create-owner.ts`. `hooks/invitation.hooks.ts` imports `invitations/application/`. If application code also imports the configured library, the config must not import the hook; it receives it at the composition root (`auth.module.ts` or the config's setup function), so no cycle forms. If no application code imports the config, a plain import from config to hook is fine. Session controllers may use the library's transport decorators and `import type` its session contract, but session lookups go through `sessions/application/`.
 
-**Vocabulary — several functional capabilities.**
+**Vocabulary - several functional capabilities.**
 
 ```text
 modules/vocabulary/
@@ -164,7 +164,7 @@ modules/vocabulary/
 
 `reviews/application/submit-review.ts` uses `model/helpers/review-schedule.ts` and calls `words/application/` to load words; it does not import `words/persistence/`. `words/` owns `persistence/schemas/word.table.ts`. `decks/persistence/schemas/deck-word.table.ts` imports it only to declare the FK/relation; decks never query or write words through it and use `words/application/` for word data.
 
-**Preferences — single capability.**
+**Preferences - single capability.**
 
 ```text
 modules/preferences/
