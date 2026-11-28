@@ -9,14 +9,16 @@ Use for substantive React/TypeScript changes. Read the target repository's `CLAU
 
 ## Structure and ownership
 
-Recommended `src/` layers: `app/`, `pages/`, `domain/`, `shared/`, optional `test/`, and `main.tsx`. No default root `features/`, `widgets/`, `entities/`.
+Recommended `src/` layers: `app/`, `pages/`, `domain/`, `blueprint/`, `shared/`, optional `test/`, and `main.tsx`. No default root `features/`, `widgets/`, `entities/`.
 
-- `app/`: bootstrap, providers, routing, global styles, composition. May import pages/domain/shared.
-- `pages/<page>/`: page slice, composition and page-specific logic. May import domain/shared.
-- `domain/<domain>/`: product functional slice, with or without a UI component. May import shared.
-- `shared/`: product/domain-agnostic utilities and UI. Must not import app/pages/domain.
+- `app/`: composition root: startup, providers, gates, routing, shell layout, branding, global styles. Binds blueprint declarations to code (route to page, nav item to badge hook); declares no values of its own. May import pages/domain/blueprint/shared.
+- `pages/<page>/`: page slice, composition and page-specific logic. May import domain/blueprint/shared.
+- `domain/<domain>/`: product functional slice, with or without a UI component. May import blueprint/shared.
+- `blueprint/`: this app's declarations that no single domain owns: route map, environment values, app identity, permission names, app-wide error codes. Data and thin setup only; no business behaviour, no UI. May import shared. A new app gets a new blueprint.
+- `shared/`: product/domain-agnostic utilities and UI that would work unchanged in any app. Must not import app/pages/domain/blueprint.
+- Ownership before reuse: an item a domain owns (enum, status, limit, table/filter/form config) stays in that domain even when other domains use it; they import it through the domain's `index.ts`. Move an item to `blueprint/` only when no single domain owns it.
 - No cross-slice deep imports: consumers enter an independent page/domain slice only through its public `index.ts`. Within a slice, import its internal files directly. Same-layer cross-slice dependencies, if genuinely necessary, must use the other slice's public entrypoint and remain acyclic.
-- Only **public independent units** get `index.ts` (typically `pages/<page>`, `domain/<domain>`, `shared/ui`, a shared functional module such as `shared/theme`). Do not add `index.ts` to `api/model/helpers/store/hooks/ui/tests` within a slice, or to a unit whose exports an aggregate entrypoint already owns (`shared/ui/composites/<name>/` is exported through `shared/ui/index.ts`). Export only consumers' needs, with explicit named/type re-exports; no `export *`.
+- Only **public independent units** get `index.ts` (typically `pages/<page>`, `domain/<domain>`, `blueprint/<unit>` such as `blueprint/routes`, `shared/ui`, a shared functional module such as `shared/theme`). Do not add `index.ts` to `api/model/helpers/store/hooks/ui/tests` within a slice, or to a unit whose exports an aggregate entrypoint already owns (`shared/ui/composites/<name>/` is exported through `shared/ui/index.ts`). Export only consumers' needs, with explicit named/type re-exports; no `export *`.
 - `@/` alias for external app/slice imports; relative paths for same-slice internals. Max two parent traversals (`../../`). Do not evade boundaries by changing import syntax.
 
 ## Optional slice segments - add only when needed
@@ -31,8 +33,11 @@ Recommended `src/` layers: `app/`, `pages/`, `domain/`, `shared/`, optional `tes
 ├── helpers/                     # helpers.ts, validation.ts, mappers.ts, reducer.ts, tests/
 ├── store/                       # Zustand store and store-specific operations/tests
 ├── hooks/                       # React coordination hooks and tests/
-└── ui/                          # internal subcomponents, <component>-variants.ts, tests/
+├── ui/                          # internal subcomponents, <component>-variants.ts, tests/
+└── features/<name>/             # large slice only: one sub-area with its own segments
 ```
+
+**Large slice:** group the parts of one sub-area in `features/<name>/` inside the slice (`domain/domains/features/table/`), with the same optional segments. A part only that feature uses lives in the feature; a part two features or the slice root use stays in the root segments. From the slice root and inside a feature, import relatively; from a feature to the root or another feature, use the slice alias (`@/domain/domains/model/types`). `features/` exists only inside a slice, never as a root layer.
 
 **Slice root:** a slice with a main component keeps only the main component file, its adjacent test and story (where used) and its `index.ts` (only with its own public API) at the root. All other files go into a segment. A functional module without a main component (e.g. `shared/theme` exposing a provider and a hook) keeps only `index.ts` at its root and places implementation in segments (provider in `ui/`, hook in `hooks/`). Do not invent a main component to fit the shape, and do not scaffold unused segments.
 
@@ -85,6 +90,6 @@ Apply `code-quality`'s library-first and no-accidental-complexity rules: start w
 
 ## Enforcement and review
 
-Respect existing ESLint architecture rules, TypeScript strictness, import/order conventions and component checks; request or implement missing automatic boundaries when tasked. Never mistake a skill for a lint engine: KataKit ships no lint config or fixtures, so each project enforces these rules with its own tooling. Prove coverage with fixtures: reject an extra module-level constant, an extra helper and a second exported component in a main component file (in every main-file location, including `shared/ui/composites`), an internal component at the slice root, and an unnecessary nested `index.ts`; accept a generated shadcn primitive and a test-only component inside a test file. Avoid `any`, unsafe casts, non-null assertions, and `React.FC`; prefer named exports and precise public types.
+Respect existing ESLint architecture rules, TypeScript strictness, import/order conventions and component checks; request or implement missing automatic boundaries when tasked. Never mistake a skill for a lint engine: KataKit ships no lint config or fixtures, so each project enforces these rules with its own tooling. Prove coverage with fixtures: reject an extra module-level constant, an extra helper and a second exported component in a main component file (in every main-file location, including `shared/ui/composites`), an internal component at the slice root, an unnecessary nested `index.ts`, `shared` importing `blueprint`, and `blueprint` importing `domain`, `pages` or `app`; accept a generated shadcn primitive and a test-only component inside a test file. Avoid `any`, unsafe casts, non-null assertions, and `React.FC`; prefer named exports and precise public types.
 
 Before completion: check wrong-layer imports, slice boundaries, circular imports, correct semantic ownership, component file contract, test location, lint/typecheck/tests/build and no unnecessary folder scaffolding. Explain any documented exception. Do not commit/push without explicit authorization.
