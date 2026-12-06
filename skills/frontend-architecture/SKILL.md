@@ -62,13 +62,14 @@ Exceptions: generated shadcn primitive files; files that are not component files
 
 ## Shared UI and styling
 
-- `shared/ui/primitives/<name>/<name>.tsx` for real shadcn primitives on the project's configured primitive library (Base UI or Radix UI); `<name>.stories.tsx` and `<name>.test.tsx` adjacent where used. `shared/ui/composites/<name>/` for genuinely reusable domain-agnostic assemblies. `shared/ui/index.ts` is the public UI entrypoint.
-- Before building a common UI element, check the installed shadcn registry and primitive library documentation for an existing component or pattern. Add it with the shadcn CLI and customize only where product requirements differ. Do not rebuild shadcn functionality, and do not rewrite generated primitives to match local style.
+- `shared/ui/primitives/<name>/<name>.tsx` for real shadcn primitives on the project's configured primitive library (Base UI, Radix UI or UI SDK); `<name>.stories.tsx` and `<name>.test.tsx` adjacent where used. `shared/ui/composites/<name>/` for genuinely reusable domain-agnostic assemblies. `shared/ui/index.ts` is the public UI entrypoint.
+- Which component to use (design system, then base library, then custom) follows `ui-design`'s component sourcing order. The mechanics are here: add a base-library component with its CLI and place it as described below. Restyle a generated primitive through tokens first, then by editing its CVA variants in place while keeping the variant names. Do not rewrite its structure or behavior, and do not wrap it only to restyle it.
 - **Variant styling:** when a custom component's Tailwind classes depend on appearance props or states (`size`, `variant`, `color`, `intent`, `active`, `invalid`, `selected`), define them with `class-variance-authority` in `ui/<component>-variants.ts`, following shadcn conventions; use `VariantProps` where it improves typing. Reuse variants a shadcn primitive already provides, and keep native or library `data-*` state styling where it already works. No CVA for static class strings, configuration data or business logic.
-- **Repeated styling:** semantic tokens own shared design decisions, CVA owns appearance variants, a reusable component owns repeated composition. Centralize repetition only when it is a genuine shared design decision. Do not copy long identical class lists across layouts; do not build global class-string objects, extract single utilities into constants, add `@apply` without need, or force unrelated screens into one layout.
+- **Repeated styling:** semantic tokens own shared design decisions (their values and visual rules come from `ui-design`), CVA owns appearance variants, a reusable component owns repeated composition. Centralize repetition only when it is a genuine shared design decision. Do not copy long identical class lists across layouts; do not build global class-string objects, extract single utilities into constants, add `@apply` without need, or force unrelated screens into one layout.
 - `shared/helpers/cn.ts` owns `cn`; other shared helpers only when truly domain-neutral. Never promote one-off domain functions prematurely.
 - Keep shadcn `components.json` aliases consistent (`ui` to shared primitives; `utils` to `cn`), and after the CLI generates a component **move it into its own named folder**, fixing imports/stories. The CLI alone does not create the per-component folder.
-- Preserve accessibility, semantic tokens, mobile touch targets, Storybook and current theme. No ad-hoc local stylesheet proliferation.
+- `className` on a design-system component sets layout only (margin, width, grid or flex placement); appearance goes through variants or tokens. No `dark:` color overrides: theme colors switch through tokens. Use `gap-*` between children, not `space-*`.
+- Preserve Storybook and the current theme. Visual standards (tokens, accessibility level, touch targets, motion) are owned by `ui-design`. No ad-hoc local stylesheet proliferation.
 
 ## Test placement (deterministic)
 
@@ -87,6 +88,9 @@ Apply `code-quality`'s library-first and no-accidental-complexity rules: start w
 - No speculative improvements or features outside the requested scope. Measure performance work where practical.
 - Follow current stable React practices (e.g. derive values during render instead of syncing state in effects); do not adopt an API only because it is new.
 - Never shorten code at the cost of security, accessibility, correctness or required error handling.
+- **View state in the URL:** filters, sorting, pagination, the active tab and an open detail item live in URL search params through the project's router, so a view survives reload and can be shared. Transient UI state (open menus, hover, unsent input) stays in component state.
+- **Optimistic mutations:** one shared hook in a shared functional module's `hooks/` segment (for example `shared/query/hooks/use-optimistic-mutation.ts`) on top of TanStack Query: cache snapshot, optimistic update, rollback on error, invalidation when settled, optional Undo toast. Slices pass the query key and the update function; never copy the rollback logic per slice. When to use it is defined in `ui-design`.
+- **Keyboard shortcuts:** one app-level shortcut registry (a provider in `app/` plus a hook in a shared module, or an established library already in the project). Components register shortcuts through it and unregister on unmount; no scattered global `keydown` listeners. Shortcut behavior rules are in `ui-design` (`references/keyboard.md`).
 
 ## Enforcement and review
 

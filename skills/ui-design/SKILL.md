@@ -1,51 +1,97 @@
 ---
 name: ui-design
-description: Design or review user-facing web/mobile UI with a mobile-first app-like experience, existing design systems, semantic tokens, accessibility, keyboard/touch interactions, restrained modern aesthetics, and visual verification; avoid generic cluttered AI-looking interfaces.
+description: Design, build, style or review user-facing dashboard UI (pages, tables, forms, KPI values, charts, filters, navigation, dialogs, sheets) with KataKit's design system rules - tokens only, design-system components first, Onest typography, spacing scale, OKLCH color roles, light and dark themes, density levels, CSS-only motion, mobile-first app feel, keyboard shortcuts, and a bounded visual check; avoid the generic AI-made look.
 ---
-# UI Design - Human-Centered, Mobile-First, System-Led
+# UI Design - calm, premium dashboards
 
-Use for new UI, significant interface changes, or UI/UX review. This is a **design and interaction standard**, not a replacement for `frontend-architecture` (file ownership), `code-quality` (TS/ESLint) or `testing` (automated test strategy). Respect product requirements, existing design system, brand tokens and documented constraints before proposing a visual direction.
+Use for any change that affects how a dashboard looks or behaves for the user: new screens, components, styling, theming, tables, forms, motion, mobile layout, keyboard interaction, or a UI review. Landing pages and marketing sites are out of scope.
 
-## Understand the user and task
+**Ownership:** this skill owns what the user sees and does: design-system usage, token values, visual rules, interaction patterns and the visual check. `frontend-architecture` owns where code lives (layers, slices, `ui/` segment, CVA file placement, shadcn CLI mechanics, shared hooks). `code-quality` owns TypeScript and comments, `testing` owns automated tests, `quality-gate` owns final verification. Do not duplicate their rules here.
 
-Identify the screen's primary user goal, environment, expected frequency, important information and one clear primary action. Design *the task flow* first. Prefer subtraction and progressive disclosure over more cards, controls, labels or decorative containers. Don't redesign unrelated screens or introduce a new visual language by default.
+## The target
 
-## Mobile-first means a mobile experience
+Dashboards for regular, non-developer people. Apple and Stripe direction: calm, crisp, focused and polished, a "million-dollar dashboard". Not too dense, generous and consistent spacing, neutral temperature (not cold, not playful). Only the information and controls the task needs; nothing pulls attention away. Refined motion that exists but never shows off. Light and dark themes are both first-class. On a phone it feels like a native app.
 
-- Define mobile layout and interaction first, then adapt intentionally to tablet/desktop. Don't simply shrink a desktop dashboard.
-- Prefer comfortable touch targets (44×44 CSS px where feasible), safe-area respect, predictable scrolling, reachable controls and spacing that supports actual fingers; compact secondary actions need accessible hit areas.
-- Match interaction to context: sheets, dialogs, tabs or dedicated pages only when they simplify the task. Avoid unnecessary sticky bars, nested scrolling and navigation that competes with the primary task.
-- Consider software keyboard appearance, form auto-complete, field types, return-key behavior, password managers and visible validation near the field.
+Not the target: the developer-tool look (dense monospace chrome), and the generic AI look (see [anti-patterns](references/anti-patterns.md)).
 
-## Design system and semantic tokens first
+## 1. Read the project first
 
-- Inspect the existing component library (e.g. shadcn/Base UI), tokens, typography and Storybook before writing custom markup. Compose available primitives and create a reusable composite only when reuse is real.
-- Colors, backgrounds, states, typography scale, spacing, radius, shadow and animation decisions should come from **semantic design tokens** and established utility classes, not hardcoded one-off values. Prefer system-level changes when a deliberate theme shift is required.
-- Keep brand identity project-specific. KataKit should not make unrelated products share one visual palette.
-- Follow the project's styling policy; in KataKit React projects, `frontend-architecture` owns style file placement.
-- Support light/dark themes and high contrast where the product does, without deriving raw text colors from a single decorative hue.
+1. Read the app's `CLAUDE.md` and find its **Design profile**. If the app has none, propose this one to the user and use the defaults until they confirm:
 
-## Visually intentional, not generically generated
+   ```markdown
+   ## Design profile
+   - Design system: Punch UI (`@punch/core`) | shadcn + Base UI | shadcn + UI SDK
+   - Accessibility: baseline | WCAG 2.2 AA required
+   - Keyboard: basic | power-user
+   - Density: comfortable (default); compact and mini allowed where the product requires them
+   - Brand accent: oklch(...) or "default"
+   - Exceptions: <deviation from KataKit defaults and the reason>
+   ```
 
-- Use clear information hierarchy, readable typography, consistent alignment, balanced whitespace and proportionate density.
-- Avoid defaulting to excessive cards, equal-weight controls, gradients, glowing elements, giant rounded corners, unnecessary badges, generic illustrations or dashboard-like chrome. Decorative effects must serve the product.
-- Keep a human tone, understandable labels and consistent iconography. Use labels rather than icons alone when meaning is uncertain. Make disabled, pending and destructive actions explicit.
-- Animation communicates state/continuity, not spectacle: subtle duration, no blocking animation, no motion when reduced-motion is requested; avoid layout shifts and expensive effects.
+2. Inspect the design system's tokens, components and Storybook before writing markup.
+3. Do not redesign unrelated screens. In an established project, its design system wins over these defaults; surface a conflict for a decision instead of silently overriding it.
 
-## Accessibility and interaction quality
+## 2. Design system first - tokens only (core rule)
 
-- Target WCAG 2.2 AA where applicable: semantic elements, accessible names, landmarks, screen reader feedback, logical focus order, visible focus, keyboard-only operation, contrast, status announcements, error identification and understandable recovery.
-- Avoid mouse-hover-only functionality; don't trap focus accidentally or hide focus outlines. Prefer accessible primitives over hand-rolled dialog/menu behavior.
-- Keyboard shortcuts: ignore events from editable targets (`input`, `textarea`, `select`, `contenteditable`, editable ARIA roles such as `textbox` or `combobox`) and during IME composition; do not capture modifier combinations the shortcut does not define; remove global listeners on cleanup; make shortcuts discoverable and keep each action reachable without them. A single-character shortcut must meet WCAG 2.1.4 (can be turned off or remapped, or is active only on focus). Which keys to use is a product decision. Add a shortcut framework only for a real need.
-- Design all relevant states, not only the happy screenshot: loading/skeleton, empty, offline/error, retry, success, validation, disabled/pending, slow network and small screen overflow.
-- Keep performance and responsiveness as part of the UX: avoid gratuitous assets, heavy animations, waterfalls and unnecessary client state.
+- Every app builds on a design system: Punch UI for work projects (itself a shadcn-based design system), shadcn on UI SDK for personal apps, or the system named in the design profile.
+- Every visual value comes from a token: color, spacing, radius, shadow, font size, line-height, duration, easing, z-index. No raw hex or OKLCH in components, no arbitrary Tailwind values (`p-[13px]`, `text-[15px]`), no inline styles for token values. A value the system lacks becomes a new token in the design system, not a one-off in a screen.
+- Default token values for all KataKit apps are in [tokens.md](references/tokens.md). Design systems implement them so every app looks the same; a deviation is recorded in the design profile.
+- **Component sourcing order** - never build what already exists:
+  1. Use the component from the app's design system.
+  2. If it is missing, install it from the base library (shadcn registry; UI SDK in UI SDK apps) with its CLI.
+  3. Adapt it: tokens first, then the component's CVA variants (keep the variant names); add motion with the motion tokens if needed. Do not rewrite its structure or behavior.
+  4. Only when neither has it, build a custom component from the same primitives and tokens, and state the reason.
+  In Punch UI, a component added this way becomes part of the design system so every app reuses it.
 
-## Review and verification
+## 3. Visual rules
 
-1. Inspect current screens and design tokens. List concrete UX problems, then make the smallest cohesive improvement.
-2. Review phone, tablet and desktop layouts, **actual keyboard and touch interactions**, overflow/scroll and focus. If browsers/screenshots aren't available, clearly say what remains unverified.
-3. Validate normal and error states; test forms with keyboard, zoom and assistive technology where feasible. Automated accessibility tooling is useful but never a complete accessibility audit.
-4. Use [references/review-checklist.md](references/review-checklist.md) for a full UI audit or high-impact feature (e.g. authentication); don't load it for a small copy-only adjustment.
-5. Coordinate behavior tests with `testing`, architecture with `frontend-architecture`, and final verification with `quality-gate` when the task reaches a checkpoint.
+Values are in [tokens.md](references/tokens.md); this section states how to use them.
 
-Never claim a screenshot/browser check you didn't perform. Don't generate decorative redesigns or add dependencies without a concrete user need.
+- **Type:** Onest with the OS font as fallback; never Inter or Geist. Only the type roles from the scale and weights 400, 500, 600. Build hierarchy with text color roles and weight before size. Compared numbers use `tabular-nums`. Sentence case; no tracked all-caps labels; no decorative monospace.
+- **Spacing:** only the 4px scale. Tight inside a group, generous between groups (about 2x); more space above a heading than below it. Use the semantic page, card, section and stack tokens.
+- **Density:** Comfortable by default; Compact and Mini (32px rows) only where the product requires them, set per view or per user, never mixed in one table.
+- **Color:** neutral surfaces with a slight accent tint and a second neutral layer for chrome (sidebar, toolbars). One accent, a few percent of the screen, only for primary actions, selection, focus, links and the highlighted chart series. One or two filled buttons per view. Status always paired with text, icon or sign.
+- **Light and dark:** both are required and each is composed, not inverted. Dark uses lighter surfaces for higher layers, a faint light ring instead of shadows, and a slightly lighter, less saturated accent. No transitions while the theme switches.
+- **Depth and shape:** shadows for elevation, borders for structure, one elevation scale. Radius by role; nested corners concentric. A card only for an object the user acts on or a bounded group; never a card inside a card; plain sections otherwise.
+- **Icons:** one set, one stroke width, sized to the text next to it, outline by default and filled for the active state.
+- **Polish:** theme selection, caret, scrollbars and focus ring; `text-wrap: balance` on headings; real ellipsis `…`; non-breaking space between number and unit; 1px outline on images.
+
+## 4. Motion - CSS only
+
+- CSS transitions, `@starting-style` (Tailwind `starting:` with `transition-discrete`), Base UI `data-starting-style` / `data-ending-style` and `--transform-origin`, and same-document View Transitions (React `<ViewTransition>`) for route and tab changes. `interpolate-size` only as an enhancement (Chromium only). No Motion (Framer Motion), GSAP or JavaScript spring libraries.
+- Animate `transform` and `opacity` only (color and background for hover and press). Never `transition: all`. Never scale from 0; start at 0.95-0.97 with opacity 0. Popovers and menus grow from their trigger. Animations stay interruptible.
+- Durations and easing come from the motion tokens; exit is faster than enter; never `ease-in`.
+- Frequency rule: actions used many times a day, keyboard-triggered actions, table rows, sorting and data refresh get no animation. Rare moments (a dialog, a completed setup) may get a little more.
+- Press feedback `active:scale-[0.97]` on buttons and tappable rows. Hover effects only for fine pointers.
+- No fade-and-slide-up on page sections; no looping decoration.
+- `prefers-reduced-motion: reduce`: remove movement and scale, keep short opacity and color fades.
+
+## 5. Patterns
+
+- Dashboard pages, KPI values, tables (TanStack Table), charts, forms, filters, loading, empty and error states, optimistic updates, toasts and copy: [dashboard-patterns.md](references/dashboard-patterns.md). Read it before building or reviewing any of these.
+- Mobile shell, tab bar, sheets, sticky actions, touch and inputs: [mobile.md](references/mobile.md). Design the phone layout first.
+- Keyboard navigation, shortcuts and the command palette: [keyboard.md](references/keyboard.md). Read it for any shortcut work and for every app with `Keyboard: power-user`.
+
+## 6. Accessibility
+
+- **Baseline, always:** real `button` and `a` elements, a label for every input, a visible `focus-visible` ring, readable text contrast (tokens are tuned for it), status never by color alone, no hover-only actions, 16px inputs on mobile, hit areas from the token table. These are cheap and help every user.
+- **Full accessibility only when the design profile says `Accessibility: WCAG 2.2 AA required`** (or the user asks): then read and apply [accessibility.md](references/accessibility.md). Without the flag, do not spend effort on screen-reader announcements, ARIA live regions, landmark audits or WCAG contrast ratios.
+
+## 7. Process and visual check
+
+Choose the tier from the size of the change. The limits are hard stops.
+
+| Tier | Change | Before building | Visual check |
+|---|---|---|---|
+| 1 | Small tweak: copy, one style value, one component state | nothing | None by default. At most one screenshot of the changed element, and only when the user asked for a visual change. |
+| 2 | Component or screen change | read the relevant reference | One screenshot of the affected screen at 375px and 1280px in the current theme (the other theme too if colors changed). One fix round, then report. |
+| 3 | New screen or redesign | a 5-line brief: user and task, primary action, layout, the one detail that makes it specific, density | 375, 768 and 1280px in light and dark, reviewed with [review-checklist.md](references/review-checklist.md). At most two critique and fix rounds. |
+
+- Never loop on screenshot comparisons or chase pixel perfection. When a limit is reached, stop and list the remaining issues for the user.
+- The user can say "no visual check" to skip it.
+- Use the project's browser or run workflow when available. If no browser or screenshot tool is available, say what remains unverified.
+- Never claim a screenshot, browser check or device test that was not performed.
+
+## 8. Handoff
+
+Report the screens and states changed, new or changed tokens and components (and whether they belong in the design system), the visual-check tier and what was actually checked, and remaining issues. Coordinate tests with `testing` and the final checkpoint with `quality-gate`. Do not commit or push without explicit authorization.

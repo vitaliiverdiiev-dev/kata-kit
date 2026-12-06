@@ -24,7 +24,7 @@ Advisory engineering standards. Claude may load a skill's full text when the tas
 | `/kata-kit:code-quality` | minimal complete diffs, canonical comment policy, strict TypeScript (sole owner, details in `references/typescript.md`), import/export ordering, `id`-first keys, JSX props, safe autofix | Implementing or reviewing TypeScript / React / NestJS code |
 | `/kata-kit:testing` | what is worth testing, TDD (red → green → refactor), regression tests, test doubles, coverage as a diagnostic | Building or changing behavior, fixing bugs |
 | `/kata-kit:quality-gate` | final evidence-based verification: types, lint, format, tests, build, runtime, security; PASS / FAIL / NOT RUN / BLOCKED and a READY / NOT READY decision | Explicit checkpoints: before a commit or PR, release, or "done" |
-| `/kata-kit:ui-design` | mobile-first UX, design-system tokens, accessibility (WCAG 2.2 AA), visual states, UI review checklist | New or significantly changed UI, UI/UX reviews |
+| `/kata-kit:ui-design` | design system first (tokens only, component sourcing order), default tokens (Onest, spacing, type, OKLCH colors, radius, elevation, density, CSS-only motion), light and dark themes, dashboard patterns (tables, KPI, charts, forms, states), mobile app feel, keyboard shortcuts, accessibility baseline with opt-in WCAG, bounded visual check (details in `references/`) | Dashboard UI work: new or changed screens, styling, UI reviews |
 
 **testing vs quality-gate:** `testing` guides writing tests while you build. `quality-gate` runs once at a checkpoint to verify the finished change and report what actually passed. Neither one commits, pushes or installs anything. A READY report is not permission to commit.
 
