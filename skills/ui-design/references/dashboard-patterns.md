@@ -12,7 +12,9 @@ Read when building or reviewing a dashboard page, a table, a KPI area, a chart, 
 
 - Vary the grid rhythm: compact KPIs above one wide view. Do not fill a page with rows of identical cards.
 - Use a card only for an object you act on or a clearly bounded group. Plain sections with a heading and whitespace otherwise. Never a card inside a card.
+- Pages use the full content width, settings pages included. Only description text (75ch) and single form fields (480) get a max width.
 - Every element answers a user question or enables an action. Remove the rest.
+- A toolbar uses one control style: all bordered or all filled, not a mix.
 
 ## KPI values
 
@@ -28,17 +30,20 @@ Read when building or reviewing a dashboard page, a table, a KPI area, a chart, 
 Tables are the main component of the user's dashboards. They follow the design system's table component; these are the rules it implements.
 
 **Layout and type**
-- Row height, cell padding and text size come from the density setting (Comfortable 48, Compact 40, Mini 32). Header row height equals body row height.
-- Header text: `small` or `body`, weight 500, `--foreground-secondary`, sentence case, no fill or a `--surface-chrome` fill.
-- Text columns left-aligned. Numeric columns right-aligned with `tabular-nums` and a fixed decimal count per column. Dates, IDs and phone numbers left-aligned. Header alignment matches its column. Never center a column.
+- Row height, cell padding and text size come from the density setting (Comfortable 48, Compact 40, Mini 32; switch rules in `tokens.md`). Header row height equals body row height.
+- Header text: the cell text size, weight 600, `--foreground`, sentence case, no fill or a `--muted` fill. Body cells weight 400. The weight difference is what separates the header from the rows.
+- Text columns left-aligned. Numeric columns right-aligned with `tabular-nums` and a fixed decimal count per column. Dates, IDs and phone numbers left-aligned without `tabular-nums`. Header alignment matches its column. Never center a column.
 - Show a unit once in the header ("Amount, ₴"), not in every cell.
-- Dividers: 1px `--border` horizontal lines by default. Zebra stripes are an optional table setting when the product requires them; the stripe token must still read correctly with hover, selected and disabled rows. No vertical lines by default.
-- Hover: a row hover background only when the row opens a detail view. Instant (no transition).
+- Dividers: 1px `--border` horizontal lines by default. Zebra stripes (`--table-stripe`) are an optional table setting when the product requires them; they must still read correctly with hover, selected and disabled rows. No vertical lines: a column resize handle is visible only while the header is hovered or a column is being resized.
+- A table inside a card has no border or radius of its own; the card is its container. A table directly on the page canvas gets `--surface`, `--border` and `--radius-card`.
+- Hover: every data row gets a hover background, instant (no transition), so the eye can follow a row across wide tables. A row that opens a detail view also gets a pointer cursor and keyboard focus.
 - Selected row: `--brand-subtle` background.
+- Sorted column: the sort arrow and `--foreground` header text. No fill and no accent color.
 
 **Content**
 - The first column is the human-readable identifier.
 - Truncate long text with an ellipsis and show the full value on hover (tooltip or `title`). Text containers need `min-w-0`. Never truncate numbers.
+- Long code values (paths, URLs, keys) break only at separators (`/`, `.`, `,`) through `<wbr>` or one value per line, never in the middle of a word.
 - Multi-line cells only for genuinely long content; then align the row to the top.
 - Status cells use a badge with text, not a colored dot alone.
 
@@ -58,8 +63,8 @@ Tables are the main component of the user's dashboards. They follow the design s
 
 **States**
 - Loading: skeleton rows with the real row height and column count.
-- Empty, no data yet: one sentence on what will appear here, plus the primary action.
-- Empty, no results: show the active filters and a "Clear filters" action.
+- Empty, no data yet: replace the whole grid (headers included) with one sentence on what will appear here and the primary action, for example "Authorizations appear here after the account owner uses your link." with "Generate link". Never only "No data yet".
+- Empty, no results: keep the headers, show the active filters and a "Clear filters" action. The toolbar uses the same name, "Clear filters".
 - Error: an inline message inside the table body with "Retry"; the header and filters stay visible.
 
 ## Charts (shadcn charts, Recharts v3)
@@ -105,6 +110,12 @@ Tables are the main component of the user's dashboards. They follow the design s
 - When success is likely (toggle, rename, reorder, archive), update the UI immediately, roll back on error with a short error toast, and refetch when the request settles.
 - Use the app's shared optimistic-mutation hook; never write rollback logic per screen. `frontend-architecture` defines the hook and where it lives.
 
+## Alerts
+
+- Structure: icon, title or text, optional action. The icon is centred on the first line's capital height (`optical-cap`), not on the line box.
+- An action goes in the alert's action slot (shadcn `AlertAction` placed in the grid): on wide screens it is the last column, inside a one-line-high box, so any button height centres on the first line; on a phone it moves under the text. Never a flex row with a button inside the description.
+- One-line alerts have no empty rows; the grid has only the rows it fills.
+
 ## Toasts
 
 - Bottom right on desktop, bottom center above the tab bar on mobile. Maximum 3 visible.
@@ -117,3 +128,4 @@ Tables are the main component of the user's dashboards. They follow the design s
 - Sentence case everywhere. No exclamation marks. No "Oops".
 - Errors: what happened, then what to do. Empty states: what will appear, then the action.
 - Numbers: non-breaking space between number and unit (`10 MB`, `12 450 ₴`). Use the ellipsis character `…` for loading labels and for menu items that open a further step.
+- Translated text: popovers, menus, buttons and dialogs that hold text have no fixed width (use `min-w-*` and `max-w-*`). Check every new popup with the longest locale (Ukrainian) before handoff.

@@ -20,14 +20,15 @@ Use for a Tier 3 change (new screen or redesign) or a full UI review. For Tier 1
 
 - Only values from the spacing scale; page, card, section and stack spacing use the semantic tokens.
 - Space inside a group is smaller than space between groups; more space above a heading than below it.
-- Content widths respect the limits (data page 1440, form 560-640, text 60-65ch).
+- Pages use the full width; only description text (75ch), form columns (560-640) and single fields (480) are limited.
 - Columns and edges align; nothing overflows at 320px.
 
 ## Type
 
 - Only the type roles from `tokens.md`; weights 400, 500 and 600 only.
 - Hierarchy uses color roles and weight before size.
-- Compared numbers use `tabular-nums`; one number format per screen.
+- Compared numbers use `tabular-nums`, IDs and inline counts do not; one number format per screen.
+- Text containers fit the longest locale (Ukrainian); no fixed widths on popups with text.
 - Sentence case, no tracked all-caps labels, no decorative monospace.
 
 ## Color and theme
@@ -39,8 +40,8 @@ Use for a Tier 3 change (new screen or redesign) or a full UI review. For Tier 1
 ## Depth and shape
 
 - Radius by role; nested corners concentric.
+- Cards and panels are border-only; shadows only on floating layers.
 - Cards only for actionable objects or bounded groups; no nested cards.
-- Light mode uses border or shadow per surface, not both at full strength.
 
 ## States
 
@@ -58,7 +59,7 @@ Use for a Tier 3 change (new screen or redesign) or a full UI review. For Tier 1
 
 ## Tables, forms, charts
 
-- Tables follow the table rules in [dashboard-patterns.md](dashboard-patterns.md): density, alignment, sticky header, pinned columns, mobile behavior, states.
+- Tables follow the table rules in [dashboard-patterns.md](dashboard-patterns.md): density, header weight 600, alignment, no vertical lines, quiet sorted state, no own border inside a card, sticky header, pinned columns, mobile behavior, states.
 - Forms: one column, visible labels, inline errors, first error focused on submit, correct input types.
 - Charts: right chart type, 1-3 series, one highlighted series, token colors, no re-animation on filter change.
 
