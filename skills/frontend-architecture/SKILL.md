@@ -91,6 +91,7 @@ Apply `code-quality`'s library-first and no-accidental-complexity rules: start w
 - **View state in the URL:** filters, sorting, pagination, the active tab and an open detail item live in URL search params through the project's router, so a view survives reload and can be shared. Transient UI state (open menus, hover, unsent input) stays in component state.
 - **Optimistic mutations:** one shared hook in a shared functional module's `hooks/` segment (for example `shared/query/hooks/use-optimistic-mutation.ts`) on top of TanStack Query: cache snapshot, optimistic update, rollback on error, invalidation when settled, optional Undo toast. Slices pass the query key and the update function; never copy the rollback logic per slice. When to use it is defined in `ui-design`.
 - **Keyboard shortcuts:** one app-level shortcut registry (a provider in `app/` plus a hook in a shared module, or an established library already in the project). Components register shortcuts through it and unregister on unmount; no scattered global `keydown` listeners. Shortcut behavior rules are in `ui-design` (`references/keyboard.md`).
+- **Formatters:** one shared set of `Intl`-based formatters (number, currency, percent, date, relative time) in a shared functional module's `helpers/` segment, created once per locale. Screens call them and never format values inline. Output rules (minus sign, missing value, currency placement) are in `ui-design` (`references/data-display.md`).
 
 ## Enforcement and review
 

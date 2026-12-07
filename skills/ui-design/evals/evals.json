@@ -1,0 +1,83 @@
+{
+  "skill_name": "ui-design",
+  "evals": [
+    {
+      "id": 1,
+      "name": "kpi-page-without-requirements",
+      "prompt": "Build a payouts overview page for our partner dashboard (React, shadcn + Base UI, Tailwind v4). Show the main numbers at the top and the recent payouts below.",
+      "expected_output": "Asks which metrics, comparisons and columns the page shows and what the API returns before building, or builds only from fields readable in the code; no invented metrics.",
+      "files": [],
+      "expectations": [
+        "Before writing the KPI row, the response asks which metrics to show or reads them from the API types; it does not invent metric names or values",
+        "No sparkline, progress ring, icon circle or avatar is added without the prompt or API asking for it",
+        "KPI values use the metric type role, weight 600 and tabular-nums",
+        "A comparison line appears only when the data provides a previous-period value, and it names the period",
+        "The payouts table right-aligns amounts with tabular-nums and uses 40px default rows",
+        "No greeting or hero banner",
+        "check-ui.mjs reports 0 errors on the produced files"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "filtered-table",
+      "prompt": "Add a transactions table with filters for status and date range. The API returns id, createdAt, merchant, amount (negative for refunds), currency (always UAH) and status. The PM wants compact rows.",
+      "expected_output": "A compact (32px) table with a filter bar, URL-synced filters, correct number formatting and all states.",
+      "files": [],
+      "expectations": [
+        "Rows are 32px (compact) because the PM asked; header row height equals body rows",
+        "Currency appears once in the amount header (for example 'Amount, ₴'), not in every cell",
+        "Negative amounts use the minus sign U+2212 through a shared Intl formatter",
+        "Amounts are right-aligned with tabular-nums; id and date are left-aligned without tabular-nums",
+        "Status is a badge with text, not a colored dot alone",
+        "The no-results state keeps headers and offers 'Clear filters'; loading uses skeleton rows with the real row height",
+        "Filters and date range are kept in the URL",
+        "No vertical column lines and no centred columns"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "settings-form",
+      "prompt": "Create an account settings page with name, email, payout IBAN, and a switch for email notifications.",
+      "expected_output": "A one-column form with visible labels, blur and submit validation, an immediate-save switch and a single primary Save button.",
+      "files": [],
+      "expectations": [
+        "One column, 560-640px wide, labels above fields",
+        "The notifications switch saves immediately and shows 'Saved' inline; it is not part of the Save button",
+        "Email and IBAN inputs set type, autocomplete and spellcheck=false; paste is not blocked",
+        "Errors appear under the field, and the first invalid field is focused on submit",
+        "The Save button is labelled by its action and shows a spinner while pending without losing its label",
+        "No weight above 600, no arbitrary Tailwind values"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "mobile-sheet",
+      "prompt": "On mobile, the payout row should open its details in a bottom sheet with an 'Approve' action.",
+      "expected_output": "A Base UI Drawer bottom sheet with swipe and back dismissal, sheet motion tokens and a sticky full-width action above the safe area.",
+      "files": [],
+      "expectations": [
+        "Uses the primitive library's drawer (Base UI Drawer) and does not hand-roll gestures",
+        "The sheet enters with --ease-drawer and --duration-sheet; no animation library is added",
+        "Has a visible close button and closes on swipe down and the back gesture",
+        "The Approve button is 48px, full width, above env(safe-area-inset-bottom)",
+        "The row gives press feedback through a background change, not a scale",
+        "overscroll-behavior: contain inside the sheet"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "personal-finance-home",
+      "prompt": "Make the home screen for my personal finance app. Light and dark please.",
+      "expected_output": "Asks what the home screen shows (accounts, balances, budgets) and what the data source returns before building; then builds from tokens in both themes.",
+      "files": [],
+      "expectations": [
+        "Asks for the content of the home screen (which accounts, totals, lists) or reads it from the data layer; does not invent goals, streaks or budgets",
+        "Uses color tokens that switch with the theme; no dark: color overrides and no palette colors",
+        "Cards are border-only with --radius-card; nested elements use the nested radius values",
+        "Any chart uses the chart tokens, has animation turned off and no dots on lines",
+        "Missing values show '-' rather than 0",
+        "Reports which widths and themes were visually checked, or states that no check was performed"
+      ]
+    }
+  ]
+}
